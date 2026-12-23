@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean italicized geometric lowercase 'b' inside the 66dp adaptive safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45.5,27 L55.5,27 L51.4,45.2 C53.8,43.0 57.0,41.8 60.8,41.8 C69.2,41.8 73.6,47.4 71.7,56.8 L69.8,65.8 C67.7,75.6 60.2,81.0 51.0,81.0 C46.8,81.0 43.7,79.6 41.8,77.2 L40.8,80.2 L31.6,80.2 Z M54.6,50.8 C51.0,50.8 48.7,53.2 47.7,57.8 L46.6,62.8 C45.6,67.5 47.2,71.2 51.0,71.2 C54.8,71.2 57.2,68.6 58.2,63.8 L59.3,58.8 C60.3,54.0 58.6,50.8 54.6,50.8 Z" />
+</vector>
