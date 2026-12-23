@@ -1,0 +1,59 @@
+name: Build & Release BuckMe APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build and sign BuckMe.apk
+        run: ./build.sh
+
+      - name: Compute SHA-256 checksum
+        id: sha
+        run: echo "sha256=$(sha256sum BuckMe.apk | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" BuckMe.apk assets/buckme-icon.png \
+            --title "BuckMe ${TAG} — GTA VI Venmo Launcher for Android" \
+            --notes "## BuckMe ${TAG}
+
+          A tiny (~278 KB), zero-permission Android launcher shortcut that puts GTA VI's **BuckMe** icon on your Home Screen at full native app size (no shortcut arrow badge) and launches **Venmo** instantly.
+
+          ### Highlights
+          - **Full-size Android Adaptive Icon** (supports circular, squircle, rounded-square, and Android 13+ Material You themed icons)
+          - **Zero shortcut arrow badge** & labeled **BuckMe**
+          - **Instant launch**: transparently opens Venmo (\`com.venmo\`) with no UI flash and stays out of Recent Apps
+          - **Zero permissions requested** (Android 7.0 – Android 15+)
+
+          ### Install on Android
+          1. Download **\`BuckMe.apk\`** below on your Android phone.
+          2. Tap to install (allow *Install unknown apps* if prompted; if Play Protect shows an unrecognized developer notice for a self-signed APK, tap **More details → Install anyway**).
+          3. Drag **BuckMe** from your app drawer onto your Home Screen.
+
+          *(Prefer not to install an APK? Download \`buckme-icon.png\` below and apply it via Samsung Good Lock → Theme Park, Shortcut Maker, or Nova/Lawnchair/Niagara Launcher.)*
+
+          ### Verification
+          - Built reproducibly from source via GitHub Actions
+          - \`BuckMe.apk\` SHA-256: \`${{ steps.sha.outputs.sha256 }}\`"

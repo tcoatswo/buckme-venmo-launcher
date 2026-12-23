@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BUILD_TOOLS="/opt/android-sdk/build-tools/35.0.0"
-PLATFORM_JAR="/opt/android-sdk/platforms/android-35/android.jar"
+ANDROID_SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+BUILD_TOOLS="$(ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -n 1)"
+PLATFORM_JAR="$(ls -d "$ANDROID_SDK"/platforms/android-*/android.jar | sort -V | tail -n 1)"
+
+echo "Using build-tools: $BUILD_TOOLS"
+echo "Using platform jar: $PLATFORM_JAR"
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
@@ -64,5 +68,5 @@ fi
 
 # 9. Verify signature & manifest metadata
 "$BUILD_TOOLS/apksigner" verify --verbose "$ROOT_DIR/BuckMe.apk"
-"$BUILD_TOOLS/aapt2" dump badging "$ROOT_DIR/BuckMe.apk" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-label:|launchable-activity:|uses-permission:)"
+"$BUILD_TOOLS/aapt2" dump badging "$ROOT_DIR/BuckMe.apk" | grep -E "^(package:|minSdkVersion:|targetSdkVersion:|application-label:|launchable-activity:|uses-permission:)"
 ls -lh "$ROOT_DIR/BuckMe.apk"
